@@ -44,7 +44,9 @@ export interface LicenseCheckEnvironment {
 interface CloudVerdict {
   valid?: boolean;
   reason?: string;
+  reasonEn?: string;
   message?: string;
+  messageEn?: string;
 }
 
 const WORKER_VERIFY_URL = "https://license.letschips.xyz/api/verify-device";
@@ -309,7 +311,7 @@ export async function verifyLicenseCode(
         if (isAuthDenial) {
           return {
             valid: false,
-            reason: cloudResult?.reason || t("授权已被服务端拒绝或设备数已达上限", "License was rejected by the server or the device limit was reached"),
+            reason: t(cloudResult?.reason ?? "", cloudResult?.reasonEn ?? cloudResult?.reason ?? "") || t("授权已被服务端拒绝或设备数已达上限", "License was rejected by the server or the device limit was reached"),
           };
         }
 
@@ -318,7 +320,7 @@ export async function verifyLicenseCode(
             valid: true,
             payload,
             source: "online",
-            message: cloudResult.message,
+            message: (t(cloudResult.message ?? "", cloudResult.messageEn ?? cloudResult.message ?? "") || cloudResult.message),
           };
         }
       } catch {
