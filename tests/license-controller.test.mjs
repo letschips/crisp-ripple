@@ -17,6 +17,7 @@ await esbuild.build({
   platform: "node",
   outfile: path.join(outDir, "controller.mjs"),
   logLevel: "error",
+  alias: { obsidian: path.join(root, "tests/fakes/obsidian-min.mjs") },
 });
 const { LicenseController } = await import(pathToFileURL(path.join(outDir, "controller.mjs")).href);
 

@@ -1,4 +1,5 @@
 import { App, ItemView, Notice, Plugin, PluginSettingTab, Setting, View } from "obsidian";
+import { t } from "./i18n";
 import { preserveUnreadableData, verifyDataWrite } from "./data-safety";
 import { parseColor } from "./color";
 import { AsciiField, FieldColors, FieldTuning } from "./field";
@@ -233,7 +234,7 @@ export default class CrispRipplePlugin extends Plugin {
       name: "Toggle water-drop sound",
       callback: async () => {
         if (!rippleEntitled(this)) {
-          new Notice("Crisp Ripple：水滴音效需要激活后使用");
+          new Notice(t("Crisp Ripple：水滴音效需要激活后使用", "Crisp Ripple: the water-drop sound needs activation"));
           return;
         }
         this.rippleSettings.sound = !this.rippleSettings.sound;
@@ -288,7 +289,12 @@ export default class CrispRipplePlugin extends Plugin {
         console.debug("Crisp Ripple settings save failed", error);
         if (!this.saveErrorShown) {
           this.saveErrorShown = true;
-          new Notice("Crisp Ripple：设置没有写入磁盘，重启后会丢失。下次修改时会再试。");
+          new Notice(
+            t(
+              "Crisp Ripple：设置没有写入磁盘，重启后会丢失。下次修改时会再试。",
+              "Crisp Ripple: settings were not saved to disk and will be lost after a restart. It will try again on the next change.",
+            ),
+          );
         }
         return false;
       }
@@ -333,11 +339,23 @@ export default class CrispRipplePlugin extends Plugin {
     if (raw !== undefined) return;
     const result = await preserveUnreadableData(this.app.vault.adapter, `${this.manifest.dir}/data.json`);
     if (result.state === "preserved") {
-      new Notice(`Crisp Ripple 的设置文件无法读取，已备份为 ${result.backupPath.split("/").pop()} 并恢复默认设置。`, 12000);
+      new Notice(
+        t(
+          `Crisp Ripple 的设置文件无法读取，已备份为 ${result.backupPath.split("/").pop()} 并恢复默认设置。`,
+          `Crisp Ripple: the settings file could not be read. It was backed up as ${result.backupPath.split("/").pop()} and defaults were restored.`,
+        ),
+        12000,
+      );
     } else if (result.state === "failed") {
       this.dataWriteBlocked = true;
       console.error("Crisp Ripple could not back up unreadable data.json", result.error);
-      new Notice("Crisp Ripple 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。", 0);
+      new Notice(
+        t(
+          "Crisp Ripple 的设置文件无法读取，也无法备份。为保护原文件，本次运行不会保存设置。",
+          "Crisp Ripple: the settings file could not be read or backed up. To protect the original file, settings will not be saved this session.",
+        ),
+        0,
+      );
     }
   }
 
@@ -420,25 +438,30 @@ class RippleSettingTab extends PluginSettingTab {
 
     const brandHeader = containerEl.createDiv({ cls: "crisp-brand-header" });
     brandHeader.createEl("h2", { text: "Crisp Ripple" });
-    containerEl.createEl("p", { text: "点一下，泛起涟漪", cls: "crisp-brand-slogan" });
+    containerEl.createEl("p", { text: t("点一下，泛起涟漪", "Click once, make ripples"), cls: "crisp-brand-slogan" });
     this.renderLicense(containerEl);
 
-    new Setting(containerEl).setName("背景").setHeading();
+    new Setting(containerEl).setName(t("背景", "Background")).setHeading();
     new Setting(containerEl)
-      .setName("显示字符背景")
-      .setDesc("关闭后，空标签页恢复 Obsidian 原样，不再显示字符背景和波纹。")
+      .setName(t("显示字符背景", "Show character background"))
+      .setDesc(
+        t(
+          "关闭后，空标签页恢复 Obsidian 原样，不再显示字符背景和波纹。",
+          "When off, the empty tab looks like stock Obsidian, with no character background or ripples.",
+        ),
+      )
       .addToggle((toggle) =>
         toggle.setValue(settings.background).onChange(async (value) => {
           await this.plugin.setBackground(value);
         }),
       );
 
-    new Setting(containerEl).setName("声音").setHeading();
-    if (!licensed) this.lockedNote(containerEl, "水滴音效需要激活后使用。");
+    new Setting(containerEl).setName(t("声音", "Sound")).setHeading();
+    if (!licensed) this.lockedNote(containerEl, t("水滴音效需要激活后使用。", "The water-drop sound needs activation."));
 
     new Setting(containerEl)
-      .setName("点击音效")
-      .setDesc("在空标签页点击时播放水滴落水的声音。")
+      .setName(t("点击音效", "Click sound"))
+      .setDesc(t("在空标签页点击时播放水滴落水的声音。", "Play a water-drop sound when you click on the empty tab."))
       .setDisabled(!licensed)
       .addToggle((toggle) =>
         toggle
@@ -453,8 +476,8 @@ class RippleSettingTab extends PluginSettingTab {
 
     const soundOn = licensed && settings.sound;
     new Setting(containerEl)
-      .setName("音量")
-      .setDesc("100% 为默认音量。")
+      .setName(t("音量", "Volume"))
+      .setDesc(t("100% 为默认音量。", "100% is the default volume."))
       .setDisabled(!soundOn)
       .addSlider((slider) =>
         slider
@@ -469,13 +492,16 @@ class RippleSettingTab extends PluginSettingTab {
       )
       .addButton((button) =>
         button
-          .setButtonText("试听")
+          .setButtonText(t("试听", "Preview"))
           .setDisabled(!soundOn)
           .onClick(() => this.plugin.previewDrop()),
       );
 
-    new Setting(containerEl).setName("波纹外观").setHeading();
-    if (!licensed) this.lockedNote(containerEl, "字符和 ASCII 鲨鱼可直接使用。其余形态和外观调节需要激活。");
+    new Setting(containerEl).setName(t("波纹外观", "Ripple appearance")).setHeading();
+    if (!licensed) this.lockedNote(containerEl, t(
+        "字符和 ASCII 鲨鱼可直接使用。其余形态和外观调节需要激活。",
+        "Glyphs and the ASCII shark are free to use. Other shapes and appearance options need activation.",
+      ));
 
     // Preview at once; the save reads data.json back and can lag behind a dragged slider.
     const save = async (): Promise<void> => {
@@ -484,21 +510,21 @@ class RippleSettingTab extends PluginSettingTab {
     };
 
     new Setting(containerEl)
-      .setName("形态")
-      .setDesc("空标签页的背景效果。")
+      .setName(t("形态", "Shape"))
+      .setDesc(t("空标签页的背景效果。", "Background effect on the empty tab."))
       .addDropdown((dropdown) => {
         const options: [Shape, string][] = licensed
           ? [
-              ["glyph", "字符"],
-              ["dot", "圆点"],
-              ["contour", "等高线"],
-              ["firefly", "萤火虫"],
-              ["zen", "砂石庭院"],
-              ["shark", "ASCII 鲨鱼"],
+              ["glyph", t("字符", "Glyphs")],
+              ["dot", t("圆点", "Dots")],
+              ["contour", t("等高线", "Contours")],
+              ["firefly", t("萤火虫", "Fireflies")],
+              ["zen", t("砂石庭院", "Zen garden")],
+              ["shark", t("ASCII 鲨鱼", "ASCII shark")],
             ]
           : [
-              ["glyph", "字符"],
-              ["shark", "ASCII 鲨鱼"],
+              ["glyph", t("字符", "Glyphs")],
+              ["shark", t("ASCII 鲨鱼", "ASCII shark")],
             ];
         for (const [value, label] of options) dropdown.addOption(value, label);
         const shown = licensed || isFreeShape(settings.shape) ? settings.shape : DEFAULT_VISUALS.shape;
@@ -509,14 +535,19 @@ class RippleSettingTab extends PluginSettingTab {
       });
 
     new Setting(containerEl)
-      .setName("波纹颜色")
-      .setDesc("默认跟随主题的蓝色；也可以用主题强调色，或自己选一个颜色。")
+      .setName(t("波纹颜色", "Ripple color"))
+      .setDesc(
+        t(
+          "默认跟随主题的蓝色；也可以用主题强调色，或自己选一个颜色。",
+          "Follows the theme blue by default. You can also use the theme accent color or pick your own.",
+        ),
+      )
       .setDisabled(!licensed)
       .addDropdown((dropdown) =>
         dropdown
-          .addOption("blue", "主题蓝色")
-          .addOption("accent", "主题强调色")
-          .addOption("custom", "自定义")
+          .addOption("blue", t("主题蓝色", "Theme blue"))
+          .addOption("accent", t("主题强调色", "Theme accent"))
+          .addOption("custom", t("自定义", "Custom"))
           .setValue(licensed ? settings.colorMode : DEFAULT_VISUALS.colorMode)
           .setDisabled(!licensed)
           .onChange(async (value) => {
@@ -527,7 +558,7 @@ class RippleSettingTab extends PluginSettingTab {
       );
 
     if (licensed && settings.colorMode === "custom") {
-      new Setting(containerEl).setName("自定义颜色").addColorPicker((picker) =>
+      new Setting(containerEl).setName(t("自定义颜色", "Custom color")).addColorPicker((picker) =>
         picker.setValue(settings.customColor).onChange(async (value) => {
           settings.customColor = value;
           await save();
@@ -535,14 +566,21 @@ class RippleSettingTab extends PluginSettingTab {
       );
     }
 
-    this.addPercentSlider("波纹速度", "波纹扩散和消失的快慢。", "speed", licensed, save);
-    this.addPercentSlider("波纹浓淡", "点击后那一圈波纹的深浅。", "strength", licensed, save);
-    this.addPercentSlider("背景浓淡", "平时缓慢漂移的背景字符的深浅，0% 为隐藏。", "density", licensed, save);
-    this.addPercentSlider("推开力度", "指针经过时把字符推开、点击时冲击波把字符推开的力度，0% 为不移动。", "push", licensed, save);
+    this.addPercentSlider(t("波纹速度", "Ripple speed"), t("波纹扩散和消失的快慢。", "How fast ripples spread and fade."), "speed", licensed, save);
+    this.addPercentSlider(t("波纹浓淡", "Ripple intensity"), t("点击后那一圈波纹的深浅。", "How strong the ripple from a click looks."), "strength", licensed, save);
+    this.addPercentSlider(
+      t("背景浓淡", "Background intensity"),
+      t("平时缓慢漂移的背景字符的深浅，0% 为隐藏。", "How strong the slowly drifting background characters look. 0% hides them."), "density", licensed, save);
+    this.addPercentSlider(
+      t("推开力度", "Push strength"),
+      t(
+        "指针经过时把字符推开、点击时冲击波把字符推开的力度，0% 为不移动。",
+        "How strongly characters are pushed away by the pointer and by the shockwave from a click. 0% means no movement.",
+      ), "push", licensed, save);
 
     new Setting(containerEl).setDisabled(!licensed).addButton((button) =>
       button
-        .setButtonText("恢复默认外观")
+        .setButtonText(t("恢复默认外观", "Reset appearance"))
         .setDisabled(!licensed)
         .onClick(async () => {
           await this.plugin.resetVisuals();
@@ -554,23 +592,29 @@ class RippleSettingTab extends PluginSettingTab {
   }
 
   private renderLicense(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName("软件授权与激活").setHeading();
+    new Setting(containerEl).setName(t("软件授权与激活", "License")).setHeading();
     const license = this.plugin.license;
-    const status = new Setting(containerEl).setName("激活状态");
+    const status = new Setting(containerEl).setName(t("激活状态", "License status"));
     if (rippleEntitled(this.plugin)) {
       const payload = license.payload;
-      const user = payload?.userName || "Crisp 用户";
-      const expiry = payload?.expiresAt ? `到期时间：${String(payload.expiresAt).split("T")[0]}` : "永久授权";
-      status.setDesc(`已激活（授权用户：${user} · ${expiry}）`);
+      const user = payload?.userName || t("Crisp 用户", "Crisp user");
+      const expiry = payload?.expiresAt ? t(`到期时间：${String(payload.expiresAt).split("T")[0]}`, `Expires: ${String(payload.expiresAt).split("T")[0]}`)
+        : t("永久授权", "Permanent license");
+      status.setDesc(t(`已激活（授权用户：${user} · ${expiry}）`, `Activated (licensed to ${user} · ${expiry})`));
       status.addButton((button) =>
         button
-          .setButtonText("清除授权")
+          .setButtonText(t("清除授权", "Deactivate"))
           .setWarning()
           .onClick(async () => {
             const saved = await this.plugin.clearLicense();
             this.licenseDraft = "";
             new Notice(
-              saved ? "已清除授权信息" : "本次运行已清除授权，但没能写入设置文件：重启后授权会恢复。",
+              saved
+                ? t("已清除授权信息", "License cleared")
+                : t(
+                    "本次运行已清除授权，但没能写入设置文件：重启后授权会恢复。",
+                    "License cleared for this session, but the settings file could not be written. It will return after a restart.",
+                  ),
               saved ? undefined : 0,
             );
             this.display();
@@ -579,19 +623,27 @@ class RippleSettingTab extends PluginSettingTab {
     } else {
       status.setDesc(
         license.reason
-          ? `未激活：${license.reason}`
-          : "未激活。背景字符、指针推开和默认波纹可以直接使用；水滴音效和外观调节需要激活。",
+          ? t(`未激活：${license.reason}`, `Not activated: ${license.reason}`)
+          : t(
+              "未激活。背景字符、指针推开和默认波纹可以直接使用；水滴音效和外观调节需要激活。",
+              "Not activated. The character background, pointer push and the default ripple work without a license. The water-drop sound and appearance options need activation.",
+            ),
       );
     }
 
     if (rippleEntitled(this.plugin)) return;
     new Setting(containerEl)
-      .setName("授权码")
-      .setDesc("支持 Crisp Suite 全家桶或单款授权码。启动时会自动继承库内其他 Crisp 插件的授权。")
+      .setName(t("授权码", "License key"))
+      .setDesc(
+        t(
+          "支持 Crisp Suite 全家桶或单款授权码。启动时会自动继承库内其他 Crisp 插件的授权。",
+          "Works with a Crisp Suite or single-plugin license key. On startup, the license from other Crisp plugins in this vault is picked up automatically.",
+        ),
+      )
       .addText((text) => {
         text.inputEl.type = "password";
         text
-          .setPlaceholder("粘贴 Crisp 授权码…")
+          .setPlaceholder(t("粘贴 Crisp 授权码…", "Paste your Crisp license key…"))
           .setValue(this.licenseDraft)
           .onChange((value) => {
             this.licenseDraft = value.trim();
@@ -599,14 +651,14 @@ class RippleSettingTab extends PluginSettingTab {
       })
       .addButton((button) =>
         button
-          .setButtonText(this.checking ? "验证中…" : "激活")
+          .setButtonText(this.checking ? t("验证中…", "Verifying…") : t("激活", "Activate"))
           .setCta()
           .setDisabled(this.checking)
           .onClick(async () => {
             // Only what the box shows: a stale saved code would otherwise be resent behind an empty field.
             const code = this.licenseDraft;
             if (!code) {
-              new Notice("请先输入授权码");
+              new Notice(t("请先输入授权码", "Enter a license key first"));
               return;
             }
             this.checking = true;
@@ -615,14 +667,20 @@ class RippleSettingTab extends PluginSettingTab {
               const { result, applied, saved } = await this.plugin.activate(code);
               if (!applied) return;
               if (!result.valid) {
-                new Notice(`激活未通过：${result.reason || "未知原因"}`);
+                new Notice(t(`激活未通过：${result.reason || "未知原因"}`, `Activation failed: ${result.reason || "unknown reason"}`));
                 return;
               }
               this.licenseDraft = "";
               new Notice(
                 saved
-                  ? `Crisp Ripple 激活成功，欢迎使用，${result.payload?.userName || "Crisp 用户"}`
-                  : "授权验证通过，但没能写入设置文件：本次可以使用，重启后需要重新激活。",
+                  ? t(
+                      `Crisp Ripple 激活成功，欢迎使用，${result.payload?.userName || "Crisp 用户"}`,
+                      `Crisp Ripple activated. Welcome, ${result.payload?.userName || "Crisp user"}`,
+                    )
+                  : t(
+                      "授权验证通过，但没能写入设置文件：本次可以使用，重启后需要重新激活。",
+                      "License verified, but the settings file could not be written. It works for now, but you will need to activate again after a restart.",
+                    ),
                 saved ? 4000 : 0,
               );
             } finally {
@@ -639,11 +697,14 @@ class RippleSettingTab extends PluginSettingTab {
 
   private renderAbout(containerEl: HTMLElement): void {
     const card = containerEl.createDiv({ cls: "crisp-ripple-about" });
-    card.createDiv({ cls: "crisp-ripple-about__title", text: `关于 Crisp Ripple ${this.plugin.manifest.version}` });
-    card.createDiv({ cls: "crisp-ripple-about__description", text: "让空标签页泛起一圈字符波纹，指针经过时字符会被推开。" });
+    card.createDiv({ cls: "crisp-ripple-about__title", text: t(`关于 Crisp Ripple ${this.plugin.manifest.version}`, `About Crisp Ripple ${this.plugin.manifest.version}`) });
+    card.createDiv({ cls: "crisp-ripple-about__description", text: t(
+        "让空标签页泛起一圈字符波纹，指针经过时字符会被推开。",
+        "Ripples of characters spread across the empty tab, and the pointer pushes them aside.",
+      ) });
     const byline = card.createEl("p", { cls: "crisp-ripple-about__author" });
-    byline.createSpan({ text: "作者：" });
-    const link = byline.createEl("a", { cls: "crisp-ripple-about__author-link", text: "小红书 letschips", href: AUTHOR_URL });
+    byline.createSpan({ text: t("作者：", "Author: ") });
+    const link = byline.createEl("a", { cls: "crisp-ripple-about__author-link", text: t("小红书 letschips", "letschips on Xiaohongshu"), href: AUTHOR_URL });
     link.target = "_blank";
     link.rel = "noopener noreferrer";
   }
@@ -659,7 +720,7 @@ class RippleSettingTab extends PluginSettingTab {
     const [min, max] = RANGES[key];
     new Setting(this.containerEl)
       .setName(name)
-      .setDesc(`${desc}100% 为默认。`)
+      .setDesc(`${desc}${t("100% 为默认。", " 100% is the default.")}`)
       .setDisabled(!licensed)
       .addSlider((slider) =>
         slider

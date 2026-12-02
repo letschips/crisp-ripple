@@ -4,6 +4,7 @@
 // Access itself is recorded per owner in ./entitlement; `state` only describes it for the UI.
 
 import { normalizeLicenseCode } from "./license-code";
+import { t } from "./i18n";
 import { applyEntitlement, claimEntitlement, rippleEntitled } from "./entitlement";
 
 export interface LicensePayloadLike {
@@ -133,7 +134,7 @@ export class LicenseController {
   checkExpiry(): void {
     if (!this.state.valid || this.licensed) return;
     const date = String(this.state.payload?.expiresAt ?? "").split("T")[0];
-    this.set({ valid: false, payload: this.state.payload, reason: `授权已于 ${date} 到期` });
+    this.set({ valid: false, payload: this.state.payload, reason: t(`授权已于 ${date} 到期`, `License expired on ${date}`) });
   }
 
   /** Plugin unload: every in-flight check is dropped and nothing is written afterwards. */
