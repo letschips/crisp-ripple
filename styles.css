@@ -20,6 +20,28 @@
   z-index: 1;
 }
 
+/* The village canvas is the first painted window layer, behind the native chrome.
+   Clear only the enclosing surfaces while this layer is present; leave text, controls,
+   dragging and ordinary split-view content alone. */
+body > .crisp-ripple-village-canvas {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  -webkit-app-region: no-drag;
+}
+
+body.crisp-ripple-village-window :is(
+  .app-container, .titlebar, .titlebar-inner, .horizontal-main-container, .workspace,
+  .workspace-split, .workspace-tabs, .workspace-tab-header-container, .workspace-tab-container,
+  .workspace-ribbon, .workspace-drawer, .workspace-drawer-inner, .workspace-drawer-header, .status-bar
+),
+body.crisp-ripple-village-window .workspace-leaf-content[data-type="empty"],
+body.crisp-ripple-village-window .crisp-ripple-host,
+body.crisp-ripple-village-window :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .workspace-leaf-content, .view-content, .view-header) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
 /* Settings: locked-feature note and about card */
 .crisp-ripple-locked {
   margin: 0 0 0.5rem;
