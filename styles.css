@@ -35,7 +35,10 @@ body.crisp-ripple-village-window :is(
   .workspace-split, .workspace-tabs, .workspace-tab-header-container, .workspace-tab-container,
   .workspace-ribbon, .workspace-drawer, .workspace-drawer-inner, .workspace-drawer-header, .status-bar
 ),
-body.crisp-ripple-village-window .workspace-leaf-content[data-type="empty"],
+body.crisp-ripple-village-window .workspace-tab-header-container > .sidebar-toggle-button,
+body.crisp-ripple-village-window .workspace-leaf:has(> .workspace-leaf-content[data-type="empty"] > .crisp-ripple-host),
+body.crisp-ripple-village-window .workspace-leaf-content[data-type="empty"]:has(> .crisp-ripple-host),
+body.crisp-ripple-village-window .workspace-leaf-content[data-type="empty"]:has(> .crisp-ripple-host) > .view-header,
 body.crisp-ripple-village-window .crisp-ripple-host,
 body.crisp-ripple-village-window :is(.mod-left-split, .mod-right-split) :is(.workspace-leaf, .workspace-leaf-content, .view-content, .view-header) {
   background-color: transparent !important;
